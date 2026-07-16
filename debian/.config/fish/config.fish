@@ -5,11 +5,8 @@ end
 starship init fish | source
 
 # exports
-# exports
-#set -gx PATH $HOME/.local/bin $PATH
-
-# exports
 set -gx PATH $HOME/.local/bin $PATH
+fish_add_path $HOME/.cargo/bin
 
 # disable greet
 set --erase fish_greeting

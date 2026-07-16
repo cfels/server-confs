@@ -1,0 +1,8 @@
+.env
+*.env
+vw-data/
+pg-data/
+uploads/
+public/
+.DS_Store
+.thumbs
