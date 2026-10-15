@@ -13,7 +13,7 @@
     }
     crowdsec {
         api_url http://crowdsec:8080
-        api_key xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+        api_key xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
         ticker_interval 15s
         disable_streaming
         enable_hard_fails
@@ -60,6 +60,8 @@
     }
 }
 
+
+# root
 http://vacpro.fyi {
     import access_log
     import security_headers
@@ -67,13 +69,52 @@ http://vacpro.fyi {
     redir http://moxiu.vacpro.fyi{uri}
 }
 
+# my website
 http://moxiu.vacpro.fyi {
     import access_log
     import security_headers
     import rate_limit_strict
-    reverse_proxy 172.17.0.1:3001
-}  
 
+    @verifiedHTTPS {
+        remote_ip 10.0.0.1
+        header X-Forwarded-Proto https
+    }
+    header @verifiedHTTPS Strict-Transport-Security "max-age=31536000"
+
+    @insecureOwner {
+        path /api/files/*
+        not {
+            remote_ip 10.0.0.1
+            header X-Forwarded-Proto https
+        }
+    }
+    respond @insecureOwner "Owner actions require HTTPS" 403
+
+    request_body /api/files/upload {
+        max_size 10GiB
+    }
+
+    @downloads {
+        method GET HEAD
+        path_regexp downloadable ^/files/.+\.[^/]+$
+        not query view=1
+        not query sha256=1
+    }
+
+    handle @downloads {
+        reverse_proxy 172.17.0.1:3003 {
+            trusted_proxies 10.0.0.1/32
+        }
+    }
+
+    handle {
+        reverse_proxy 172.17.0.1:3001 {
+            trusted_proxies 10.0.0.1/32
+        }
+    }
+}
+
+# immich
 http://photos.vacpro.fyi {
     import access_log
     import security_headers
@@ -86,6 +127,7 @@ http://photos.vacpro.fyi {
     }
 }
 
+# zitadel
 http://zita.vacpro.fyi {
     import access_log
     import security_headers
@@ -99,19 +141,7 @@ http://zita.vacpro.fyi {
     }
 }
 
-http://vw.vacpro.fyi {
-    import access_log
-    import security_headers
-    import rate_limit_login
-    reverse_proxy vaultwarden:80 {
-        header_up X-Forwarded-For {client_ip}
-        header_up X-Forwarded-Proto https
-        header_up X-Forwarded-Host {host}
-        header_up X-Real-IP {client_ip}
-        header_up Host {host}
-    }
-}
-
+# zipline
 http://zip.vacpro.fyi {
     request_body {
         max_size 200GB

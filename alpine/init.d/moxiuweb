@@ -2,9 +2,11 @@
 
 name="moxiuweb"
 description="moxiu website"
-command="node"
-command_args="/root/website/build"
+
+command="/root/.bun/bin/bun"
+command_args="server.js"
 directory="/root/website"
+
 pidfile="/run/moxiuweb.pid"
 command_background=true
 

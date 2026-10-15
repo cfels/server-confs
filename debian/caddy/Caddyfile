@@ -1,39 +1,68 @@
+# main domain
 vacpro.fyi {
-	reverse_proxy 10.0.0.2 {
-	header_up X-Forwarded-Proto https
-	header_up Host {host}
-   }
+    redir https://moxiu.vacpro.fyi{uri} 302
 }
+
+http://vacpro.fyi {
+    redir http://moxiu.vacpro.fyi{uri} 302
+}
+
+# photos immich
 photos.vacpro.fyi {
     reverse_proxy 10.0.0.2:80 {
         header_up X-Forwarded-Proto https
         header_up Host {host}
     }
 }
+
+# zitadel
 zita.vacpro.fyi {
     reverse_proxy 10.0.0.2:80 {
         header_up X-Forwarded-Proto https
         header_up Host {host}
     }
 }
-vw.vacpro.fyi {
-	reverse_proxy 10.0.0.2:80 {
-	header_up X-Forwarded-Proto https
-	header_up Host {host}
-   }
-}
+
+# status page
 status.vacpro.fyi {
     reverse_proxy localhost:3002 {
         header_up X-Forwarded-Proto https
         header_up Host {host}
     }
 }
+
+# my website
 moxiu.vacpro.fyi {
-	reverse_proxy 10.0.0.2:80 {
-	header_up X-Forwarded-Proto https
-	header_up Host {host}	
+    request_body /api/files/upload {
+        max_size 10GiB
+    }
+
+    reverse_proxy 10.0.0.2:80 {
+        header_up X-Forwarded-Proto https
+        header_up Host {host}
     }
 }
+
+http://moxiu.vacpro.fyi {
+    @ownerAPI path /api/files/*
+    handle @ownerAPI {
+        respond "Owner actions require HTTPS!" 403
+    }
+
+    @xp header_regexp legacy User-Agent "Windows NT 5[.][12]"
+    handle @xp {
+        reverse_proxy 10.0.0.2:80 {
+            header_up X-Forwarded-Proto http
+            header_up Host {host}
+        }
+    }
+
+    handle {
+        redir https://moxiu.vacpro.fyi{uri} 302
+    }
+}
+
+# zipline
 zip.vacpro.fyi {
 	reverse_proxy 10.0.0.2:80 {
 	header_up X-Forwarded-Proto https

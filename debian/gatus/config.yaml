@@ -20,13 +20,6 @@ endpoints:
       - "[STATUS] == 200"
       - "[RESPONSE_TIME] < 10000"
 
-  - name: vw
-    url: "https://vw.vacpro.fyi"
-    interval: 65s
-    conditions:
-      - "[STATUS] == 200"
-      - "[RESPONSE_TIME] < 10000"
-
   - name: zitadel
     url: "https://zita.vacpro.fyi"
     interval: 65s
